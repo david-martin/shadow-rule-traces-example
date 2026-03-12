@@ -1,0 +1,23 @@
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.33-latest
+    ports:
+      - "10000:10000"
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      - echo
+      - tempo
+
+  echo:
+    image: jmalloc/echo-server:v0.3.7
+    environment:
+      PORT: "8080"
+
+  tempo:
+    image: grafana/tempo:2.7.2
+    command: ["-config.file=/etc/tempo.yaml"]
+    ports:
+      - "3200:3200"
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml:ro
